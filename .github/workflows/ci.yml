@@ -1,3 +1,4 @@
+
 name: Order Service CI
 
 on:
@@ -25,6 +26,7 @@ jobs:
 
       - name: Build and Test
         run: mvn -B clean verify
+        working-directory: ./orderservice
 
       - name: Calculate SemVer
         id: semver
@@ -48,14 +50,16 @@ jobs:
           fi
 
           NEXT_VERSION="$MAJOR.$MINOR.$PATCH"
+
           echo "next_version=$NEXT_VERSION" >> "$GITHUB_OUTPUT"
-          echo "Version: $NEXT_VERSION"
+          echo "Calculated version: $NEXT_VERSION"
 
       - name: Package
         run: mvn -B package -DskipTests
+        working-directory: ./orderservice
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
           name: order-service-${{ steps.semver.outputs.next_version }}
-          path: target/*.jar
+          path: orderservice/target/*.jar
